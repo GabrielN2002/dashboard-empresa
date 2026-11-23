@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Clientes y envíos
 
-## Getting Started
+This dashboard keeps customer records and tracks the merchandise sold to each customer. Open **Datos del Cliente** to see contact details and occupations. Switch to **Mercancia Transportada** to see each shipment’s merchandise, seller, sale date, price, and customer ID.
 
-First, run the development server:
+The app uses Next.js and Drizzle ORM to read and write a local SQLite database. The repository includes a ready-to-use database, `local.db`, with **2 customers and 4 shipments**. You can open the dashboard and test it immediately after setup.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run the project locally
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Clone the repository, or download and extract the ZIP and open a terminal in the folder containing `package.json`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```sh
+   git clone https://github.com/GabrielN2002/dashboard-empresa.git
+   cd dashboard-empresa
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Install the dependencies.
 
-## Learn More
+   ```sh
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+3. Create a file named `.env` and add this line so the app opens the included database.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```dotenv
+   DB_FILE_NAME=file:local.db
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Start the development server and leave the terminal running.
 
-## Deploy on Vercel
+   ```sh
+   npm run dev
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. Open [localhost:3000](http://localhost:3000) and click **Abrir panel**. If the terminal shows a different local port, open that address. Press `Ctrl+C` in the terminal when you’re finished.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Add, edit, and remove rows
+
+The **Edit** menu acts on the tab you’re viewing. Each row also has a **…** menu in the **Actions** column.
+
+| Task | Steps |
+| --- | --- |
+| Add a customer | On **Datos del Cliente**, choose **Edit → Add Row**. Enter a unique **ID del cliente**, fill in any contact or occupation details, and click **Añadir cliente**. The ID is text, so it can include leading zeros and hyphens. It stays fixed after creation. |
+| Add a shipment | On **Mercancia Transportada**, choose **Edit → Add Row**. Enter the merchandise and sale details. Use a whole number for **Precio** if you enter a price. Under **ID del cliente**, choose an existing customer or **Sin cliente**. Click **Añadir envío**. The database assigns the shipment ID. |
+| Edit a row | Open the row’s **… → Edit**, or check exactly one row and choose **Edit → Edit Row**. Update the fields and click **Guardar cambios**. |
+| Remove rows | Open **… → Delete** for one row, or check the rows you want to remove and choose **Edit → Remove Row**. Review the ID or row count in the dialog, then click **Eliminar** to confirm or **Cancelar** to keep them. |
+
+A customer with linked shipments can only be removed after those shipments are reassigned, unlinked, or deleted. To keep a shipment while removing its customer, edit the shipment, choose **Sin cliente**, and click **Guardar cambios**.
+
+## Quick walkthrough for grading
+
+1. In **Datos del Cliente**, add a customer with ID `DEMO-01` and name `Ana`. Confirm the new row appears.
+2. In **Mercancia Transportada**, add a shipment with **Mercancía** set to `Monitor`, **Precio** set to `200`, and **ID del cliente** set to `DEMO-01 Ana`. The saved row should show `DEMO-01` in the customer ID column.
+3. Edit that shipment, change the price to `225`, and save. Refresh the page, reopen **Mercancia Transportada**, and verify the price is still `225`. Choose **File → Print** to preview the active table.
+4. To clean up, delete the demo shipment first, then delete customer `DEMO-01`. On a fresh copy, you should be back to 2 customers and 4 shipments.
+
+To inspect how the sample database was built, see the table definitions and sample inserts in [dashboard.sql](./dashboard.sql). The app saves changes directly to `local.db`.
