@@ -1,6 +1,6 @@
 import { AnySQLiteColumn, sqliteTable } from "drizzle-orm/sqlite-core";
 
-export const usersDetails = sqliteTable("datosDelCliente", (t) => ({
+export const clientDetails = sqliteTable("datosDelCliente", (t) => ({
 	id: t.text().primaryKey(),
 	nombre: t.text(),
 	apellido: t.text(),
@@ -16,5 +16,7 @@ export const sentShipments = sqliteTable("mercanciaTransportada", (t) => ({
 	vendedor: t.text(),
 	fechaVenta: t.text(),
 	precio: t.integer(),
-	idCliente: t.text().references((): AnySQLiteColumn => usersDetails.id),
+	idCliente: t.text().references((): AnySQLiteColumn => clientDetails.id),
 }));
+
+export type RowDraft<Row extends { id: string | number }> = Omit<Row, "id"> & { id?: Row["id"] };

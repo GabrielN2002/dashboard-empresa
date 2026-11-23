@@ -1,31 +1,31 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle
-} from "@/components/ui/card";
-import { usersDetails } from "@/db/schema";
-import { drizzle } from "drizzle-orm/libsql/sqlite3";
+import { Button } from "@/components/ui/button";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
-const db = drizzle(process.env.DB_FILE_NAME!);
+export const metadata = { title: "Inicio · Clientes y envíos" };
 
-export default async function Home() {
-	const result = await db.select().from(usersDetails);
-
+export default function Home() {
 	return (
-		<div className="p-10">
-			{result.map((user) => (
-				<Card key={user.id}>
-					<CardHeader>
-						<CardTitle>Users</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<p>Name: {user.nombre}</p>
-						<p>Last Name: {user.apellido}</p>
-						<p>Email: {user.email}</p>
-					</CardContent>
-				</Card>
-			))}
-		</div>
+		<main
+			lang="es"
+			className="grid flex-1 place-items-center p-4"
+		>
+			<Card className="w-full max-w-sm">
+				<CardHeader>
+					<h1 className="text-2xl font-semibold tracking-tight">Clientes y envíos</h1>
+				</CardHeader>
+				<CardFooter>
+					<Link
+						href="/dashboard"
+						prefetch={false}
+					>
+						<Button>
+							Abrir panel <ArrowRight aria-hidden="true" />
+						</Button>
+					</Link>
+				</CardFooter>
+			</Card>
+		</main>
 	);
 }
