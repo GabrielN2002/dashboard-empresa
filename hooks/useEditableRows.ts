@@ -57,7 +57,9 @@ export function useEditableRows<Row extends { id: string | number }>(
 				if (error) setFormError(error);
 				else onSuccess();
 			} catch {
-				setFormError("No se pudo confirmar la operación. Recarga la página para comprobar los cambios.");
+				setFormError(
+					"No se pudo confirmar la operación. Recarga la página para comprobar los cambios.",
+				);
 			} finally {
 				submitting.current = false;
 			}
@@ -66,40 +68,61 @@ export function useEditableRows<Row extends { id: string | number }>(
 
 	function confirmDelete() {
 		if (!pendingDeleteIds.length) return;
-		submit(() => remove(pendingDeleteIds), () => {
-			const deleted = new Set(pendingDeleteIds);
-			setCheckedIds((previous) => new Set([...previous].filter((id) => !deleted.has(id))));
-			cancelDelete();
-		});
+		submit(
+			() => remove(pendingDeleteIds),
+			() => {
+				const deleted = new Set(pendingDeleteIds);
+				setCheckedIds((previous) => new Set([...previous].filter((id) => !deleted.has(id))));
+				cancelDelete();
+			},
+		);
 	}
 
 	function saveRow(updated: RowDraft<Row>) {
-		submit(() => save(updated, isAdding), () => {
-			if (updated.id !== undefined) {
-				const id = updated.id;
-				setCheckedIds((previous) => {
-					const next = new Set(previous);
-					next.delete(id);
-					return next;
-				});
-			}
-			closeForm();
-		});
+		submit(
+			() => save(updated, isAdding),
+			() => {
+				if (updated.id !== undefined) {
+					const id = updated.id;
+					setCheckedIds((previous) => {
+						const next = new Set(previous);
+						next.delete(id);
+						return next;
+					});
+				}
+				closeForm();
+			},
+		);
 	}
 
-	const selectedRow = selectedIds.size === 1 ? rows.find((row) => selectedIds.has(row.id)) : undefined;
+	const selectedRow =
+		selectedIds.size === 1 ? rows.find((row) => selectedIds.has(row.id)) : undefined;
 
 	function editSelected() {
 		if (selectedRow) setDraft(selectedRow);
 	}
 
 	return {
-		rows, selectedIds, hasSelectedRow, allSelected, draft, setDraft, isAdding, startAdd, closeForm, formError, isPending,
-		toggleSelected, toggleAll, saveRow,
-		pendingDeleteIds, confirmDelete,
+		rows,
+		selectedIds,
+		hasSelectedRow,
+		allSelected,
+		draft,
+		setDraft,
+		isAdding,
+		startAdd,
+		closeForm,
+		formError,
+		isPending,
+		toggleSelected,
+		toggleAll,
+		saveRow,
+		pendingDeleteIds,
+		confirmDelete,
 		requestDeleteSelected: () => setPendingDeleteIds([...selectedIds]),
 		requestDeleteRow: (id: Row["id"]) => setPendingDeleteIds([id]),
 		cancelDelete,
-		canEditSelected: !!selectedRow, editSelected,
+		canEditSelected: !!selectedRow,
+		editSelected,
 	};
 }
