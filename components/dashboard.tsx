@@ -30,6 +30,12 @@ export default function Dashboard({
 						<TabsTrigger value="sentShipments">Mercancia Transportada</TabsTrigger>
 					</TabsList>
 					<div className="m-5">
+						<div className="hidden print:flex my-10 justify-center">
+							<p className="border py-2 px-3 rounded-xl">
+								Empresa:{" "}
+								{activeTab == "userDetails" ? "Datos del Cliente" : "Mercancia Transportada"}
+							</p>
+						</div>
 						<TabsContent value="userDetails">
 							<ClientsTable />
 						</TabsContent>

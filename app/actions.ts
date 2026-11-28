@@ -1,9 +1,11 @@
 "use server";
 
-import { eq, inArray } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { clientDetails, sentShipments, type RowDraft } from "@/db/schema";
+import { eq, inArray } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 type Client = typeof clientDetails.$inferSelect;
 type Shipment = typeof sentShipments.$inferSelect;
@@ -97,5 +99,62 @@ export async function deleteShipments(ids: number[]) {
 	return persist(async () => {
 		await db.delete(sentShipments).where(inArray(sentShipments.id, ids));
 		return null;
+	});
+}
+
+export async function userLogin(username: string, password: string) {
+	const cookieStore = await cookies();
+	const session = {
+		username: username,
+		password: password,
+		loggedIn: true,
+	};
+	cookieStore.set("session", JSON.stringify(session), {
+		httpOnly: true,
+		maxAge: 60 * 60 * 24 * 7, // 1 week in seconds
+		path: "/",
+	});
+}
+
+export async function userLogout() {
+	const cookieStore = await cookies();
+	const session = {
+		username: "",
+		password: "",
+		loggedIn: false,
+	};
+	cookieStore.set("session", JSON.stringify(session), {
+		httpOnly: true,
+		maxAge: 60 * 60 * 24 * 7, // 1 week in seconds
+		path: "/",
+	});
+	redirect("/");
+}
+
+export async function getSession() {
+	const cookie = (await cookies()).get("session");
+	let session = { username: "", password: "", loggedIn: false };
+
+	if (cookie) {
+		try {
+			session = JSON.parse(cookie.value);
+		} catch {
+			// Treat a malformed cookie as signed out.
+		}
+	}
+	return session;
+}
+
+export async function editUser(username: string, password: string) {
+	const cookieStore = await cookies();
+	const session = {
+		username: username,
+		password: password,
+		loggedIn: true,
+	};
+	cookieStore.set("session", JSON.stringify(session), {
+		httpOnly: true,
+		maxAge: 60 * 60 * 24 * 7, // 1 week in seconds
+		path: "/",
 	});
 }

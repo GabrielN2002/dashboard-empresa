@@ -49,9 +49,23 @@ type EditableTableProps<Row extends { id: string | number }> = {
 };
 
 export function EditableTable<Row extends { id: string | number }>({
-	model, columns, rowName, dialogRowName, children,
+	model,
+	columns,
+	rowName,
+	dialogRowName,
+	children,
 }: EditableTableProps<Row>) {
-	const { rows, selectedIds, hasSelectedRow, allSelected, draft, setDraft, toggleSelected, toggleAll, saveRow } = model;
+	const {
+		rows,
+		selectedIds,
+		hasSelectedRow,
+		allSelected,
+		draft,
+		setDraft,
+		toggleSelected,
+		toggleAll,
+		saveRow,
+	} = model;
 	const { pendingDeleteIds, requestDeleteRow, cancelDelete, confirmDelete } = model;
 
 	return (
@@ -59,7 +73,7 @@ export function EditableTable<Row extends { id: string | number }>({
 			<Table>
 				<TableHeader>
 					<TableRow>
-						<TableHead>
+						<TableHead className="print:hidden">
 							<Checkbox
 								aria-label={`Select all ${rowName}s`}
 								checked={allSelected}
@@ -68,15 +82,17 @@ export function EditableTable<Row extends { id: string | number }>({
 								disabled={rows.length === 0}
 							/>
 						</TableHead>
-						<TableHead>Id</TableHead>
-						{columns.map(({ key, heading }) => <TableHead key={String(key)}>{heading}</TableHead>)}
-						<TableHead>Actions</TableHead>
+						<TableHead className="print:font-bold">Id</TableHead>
+						{columns.map(({ key, heading }) => (
+							<TableHead className="print:font-bold" key={String(key)}>{heading}</TableHead>
+						))}
+						<TableHead className="print:hidden">Actions</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
 					{rows.map((row) => (
 						<TableRow key={row.id}>
-							<TableCell>
+							<TableCell className="print:hidden">
 								<Checkbox
 									aria-label={`Select ${rowName} ${row.id}`}
 									checked={selectedIds.has(row.id)}
@@ -84,18 +100,28 @@ export function EditableTable<Row extends { id: string | number }>({
 								/>
 							</TableCell>
 							<TableCell>{row.id}</TableCell>
-							{columns.map(({ key }) => <TableCell key={String(key)}>{String(row[key] ?? "")}</TableCell>)}
-							<TableCell>
+							{columns.map(({ key }) => (
+								<TableCell key={String(key)}>{String(row[key] ?? "")}</TableCell>
+							))}
+							<TableCell className="print:hidden">
 								<DropdownMenu>
-									<DropdownMenuTrigger render={<Button variant="ghost" aria-label={`Actions for ${rowName} ${row.id}`} />}>
+									<DropdownMenuTrigger
+										render={
+											<Button
+												variant="ghost"
+												aria-label={`Actions for ${rowName} ${row.id}`}
+											/>
+										}
+									>
 										<MoreHorizontalIcon />
 									</DropdownMenuTrigger>
 									<DropdownMenuContent>
 										<DropdownMenuGroup>
-											<DropdownMenuItem onClick={() => setDraft(row)}>
-												Edit
-											</DropdownMenuItem>
-											<DropdownMenuItem className="text-destructive" onClick={() => requestDeleteRow(row.id)}>
+											<DropdownMenuItem onClick={() => setDraft(row)}>Edit</DropdownMenuItem>
+											<DropdownMenuItem
+												className="text-destructive"
+												onClick={() => requestDeleteRow(row.id)}
+											>
 												Delete
 											</DropdownMenuItem>
 										</DropdownMenuGroup>
@@ -114,7 +140,11 @@ export function EditableTable<Row extends { id: string | number }>({
 				}}
 			>
 				{pendingDeleteIds.length > 0 && (
-					<DialogContent lang="es" role="alertdialog" showCloseButton={false}>
+					<DialogContent
+						lang="es"
+						role="alertdialog"
+						showCloseButton={false}
+					>
 						<DialogHeader>
 							<DialogTitle>
 								{pendingDeleteIds.length === 1
@@ -122,13 +152,37 @@ export function EditableTable<Row extends { id: string | number }>({
 									: `¿Eliminar los ${pendingDeleteIds.length} ${dialogRowName}s seleccionados?`}
 							</DialogTitle>
 							<DialogDescription>
-								{pendingDeleteIds.length === 1 ? "Se eliminará esta fila de la base de datos." : "Se eliminarán estas filas de la base de datos."}
+								{pendingDeleteIds.length === 1
+									? "Se eliminará esta fila de la base de datos."
+									: "Se eliminarán estas filas de la base de datos."}
 							</DialogDescription>
 						</DialogHeader>
-						{model.formError && <p role="alert" className="text-sm text-destructive">{model.formError}</p>}
+						{model.formError && (
+							<p
+								role="alert"
+								className="text-sm text-destructive"
+							>
+								{model.formError}
+							</p>
+						)}
 						<DialogFooter>
-							<DialogClose render={<Button type="button" variant="outline" disabled={model.isPending}>Cancelar</Button>} />
-							<Button type="button" variant="destructive" onClick={confirmDelete} disabled={model.isPending}>
+							<DialogClose
+								render={
+									<Button
+										type="button"
+										variant="outline"
+										disabled={model.isPending}
+									>
+										Cancelar
+									</Button>
+								}
+							/>
+							<Button
+								type="button"
+								variant="destructive"
+								onClick={confirmDelete}
+								disabled={model.isPending}
+							>
 								{model.isPending ? "Eliminando…" : "Eliminar"}
 							</Button>
 						</DialogFooter>
@@ -143,11 +197,18 @@ export function EditableTable<Row extends { id: string | number }>({
 				}}
 			>
 				{draft && (
-					<DialogContent lang="es" className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+					<DialogContent
+						lang="es"
+						className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
+					>
 						<DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
-							<DialogTitle>{model.isAdding ? `Añadir ${dialogRowName}` : `Editar datos del ${dialogRowName}`}</DialogTitle>
+							<DialogTitle>
+								{model.isAdding ? `Añadir ${dialogRowName}` : `Editar datos del ${dialogRowName}`}
+							</DialogTitle>
 							{!model.isAdding && (
-								<DialogDescription>ID del {dialogRowName}: {draft.id}</DialogDescription>
+								<DialogDescription>
+									ID del {dialogRowName}: {draft.id}
+								</DialogDescription>
 							)}
 						</DialogHeader>
 						<form
@@ -157,13 +218,42 @@ export function EditableTable<Row extends { id: string | number }>({
 								saveRow(draft);
 							}}
 						>
-							<fieldset disabled={model.isPending} className="grid min-h-0 min-w-0 gap-6 overflow-y-auto overscroll-contain px-5 py-5">
+							<fieldset
+								disabled={model.isPending}
+								className="grid min-h-0 min-w-0 gap-6 overflow-y-auto overscroll-contain px-5 py-5"
+							>
 								{children}
-								{model.formError && <p role="alert" className="text-sm text-destructive">{model.formError}</p>}
+								{model.formError && (
+									<p
+										role="alert"
+										className="text-sm text-destructive"
+									>
+										{model.formError}
+									</p>
+								)}
 							</fieldset>
 							<DialogFooter className="m-0 shrink-0 flex-row justify-end">
-								<DialogClose render={<Button type="button" variant="outline" disabled={model.isPending}>Cancelar</Button>} />
-								<Button type="submit" disabled={model.isPending}>{model.isPending ? "Guardando…" : model.isAdding ? `Añadir ${dialogRowName}` : "Guardar cambios"}</Button>
+								<DialogClose
+									render={
+										<Button
+											type="button"
+											variant="outline"
+											disabled={model.isPending}
+										>
+											Cancelar
+										</Button>
+									}
+								/>
+								<Button
+									type="submit"
+									disabled={model.isPending}
+								>
+									{model.isPending
+										? "Guardando…"
+										: model.isAdding
+											? `Añadir ${dialogRowName}`
+											: "Guardar cambios"}
+								</Button>
 							</DialogFooter>
 						</form>
 					</DialogContent>

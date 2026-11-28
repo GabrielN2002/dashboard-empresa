@@ -95,7 +95,7 @@ export default function DashboardMenubar({ clientsTabActive }: { clientsTabActiv
 	]);
 
 	return (
-		<Menubar className="print:hidden sticky top-0 bg-background mb-20 z-10">
+		<Menubar className="print:hidden sticky top-0 bg-sidebar mb-6 z-10">
 			<MenubarMenu>
 				<MenubarTrigger>File</MenubarTrigger>
 				<MenubarContent className="print:hidden">
