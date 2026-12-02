@@ -36,7 +36,7 @@ type NavBarProps = {
 
 export default function NavBar({ session }: NavBarProps) {
 	return (
-		<div className="flex my-5 me-5">
+		<div className="print:hidden flex my-5 me-5">
 			<NavigationMenu>
 				<NavigationMenuList>
 					<NavigationMenuItem className="md:hidden">
