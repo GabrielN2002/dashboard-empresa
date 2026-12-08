@@ -16,7 +16,7 @@ The app uses Next.js and Drizzle ORM to read and write a local SQLite database. 
 2. Install the dependencies.
 
    ```sh
-   npm install
+   npm ci
    ```
 
 3. Create a file named `.env` and add this line so the app opens the included database.
